@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queue – sprechstundeBeenden</title>
+<style>
+:root{--bg:#fff;--ink:#16181d;--mute:#5d6470;--line:#dfe3ea;--soft:#f3f5f9;--acc:#2f6fde;--ok:#1d8a4e;--bad:#c63b2b;--code:#0f1b2d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.15;margin:0 0 6px}
+h2{font-size:21px;margin:36px 0 8px}
+.sub{color:var(--mute);margin:0 0 18px}
+.task{background:var(--soft);border-left:4px solid var(--acc);padding:12px 14px;border-radius:6px;margin:0 0 16px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.code{background:var(--code);color:#e8edf6;border-radius:8px;padding:10px 12px;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto;position:relative;padding-left:40px}
+.code .n{position:absolute;left:10px;top:10px;color:#8a97ad;font-weight:700}
+.kw{color:#ff9e7a}.ty{color:#7fd1ff}.st{color:#b8e28c}.me{color:#ffd479}
+.slot{border:2px dashed var(--line);border-radius:8px;padding:8px;min-height:56px;display:flex;align-items:center;cursor:pointer;transition:background .15s,border-color .15s}
+.slot.empty::before{content:"Erklärung hier ablegen";color:var(--mute);font-size:14px}
+.slot.hot{border-color:var(--acc);background:#eef4ff}
+.slot.ok{border:2px solid var(--ok);background:#ecf8f1}
+.slot.bad{border:2px solid var(--bad);background:#fdf0ee}
+.pool{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--soft);border-radius:8px;min-height:60px;margin:14px 0}
+.card{background:#fff;border:1px solid #c9d1de;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.35;cursor:pointer;text-align:left;font-family:inherit;color:inherit;max-width:100%}
+.slot .card{width:100%;border:0;background:transparent;padding:2px 4px}
+.card.sel{outline:3px solid var(--acc);outline-offset:1px}
+.card:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.msg{font-weight:600}
+.mc label{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:8px;margin:8px 0;cursor:pointer}
+.mc input{width:20px;height:20px;margin-top:2px;flex:none}
+.mc label.ok{border-color:var(--ok);background:#ecf8f1}.mc label.bad{border-color:var(--bad);background:#fdf0ee}
+.fb{margin-top:8px}
+.final{border:2px solid var(--ink);border-radius:10px;padding:16px 18px;margin-top:36px}
+.final h2{margin-top:0}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+@media(max-width:720px){.row{grid-template-columns:minmax(0,1fr)}.code{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Queue: <code>sprechstundeBeenden(String pName)</code></h1>
+  <p class="sub">Die Methode stammt aus der Klasse <b>Stufenbüro</b>. In der <code>warteschlange</code> stehen Personen, die ins Stufenbüro möchten.</p>
+
+  <h2>1. Code verstehen</h2>
+  <div class="task">Ordne jedem Codeabschnitt die passende Erklärung zu. Tippe dazu erst eine Erklärung an und dann das Feld rechts neben dem Code. Am Computer kannst du die Erklärungen auch hinüberziehen. Tippst du eine abgelegte Erklärung an, wandert sie zurück.</div>
+
+  <div class="pool" id="pool" aria-label="Erklärungen"></div>
+  <div class="rows" id="rows"></div>
+
+  <div class="bar">
+    <button class="btn pri" id="check">Überprüfen</button>
+    <button class="btn" id="reset">Zurücksetzen</button>
+    <span class="msg" id="msg" aria-live="polite"></span>
+  </div>
+
+  <h2>2. Sachzusammenhang</h2>
+  <div class="task">Was passiert im Stufenbüro, wenn die Methode aufgerufen wird? Nur eine Antwort ist richtig.</div>
+  <form class="mc" id="mc">
+    <label><input type="radio" name="mc" value="a"> <span>Nur die Person mit dem Namen <code>pName</code> wird aus der Warteschlange entfernt. Alle anderen warten weiter.</span></label>
+    <label><input type="radio" name="mc" value="b"> <span>Die Sprechstunde endet: Die Warteschlange wird komplett geleert. Stand die Person mit dem Namen <code>pName</code> in der Schlange, wird ausgegeben, dass sie dabei ist.</span></label>
+    <label><input type="radio" name="mc" value="c"> <span>Alle Personen vor <code>pName</code> werden noch bedient. Danach endet die Sprechstunde, und alle Personen hinter <code>pName</code> bleiben in der Schlange.</span></label>
+    <div class="bar"><button class="btn pri" type="submit">Antwort prüfen</button></div>
+    <div class="fb msg" id="fb" aria-live="polite"></div>
+  </form>
+
+  <section class="final">
+    <h2>3. Umsetzung in BlueJ</h2>
+    <p>Kopiere dir das Projekt <b>„Büroschlange Teil 2“</b> in deinen Informatikordner und implementiere den Code der Methode <code>sprechstundeBeenden(String pName)</code> in die entsprechende Methode in der Klasse <b>Stufenbüro</b>.</p>
+  </section>
+</main>
+
+<script>
+{
+const ROWS=[
+ {code:'<span class="kw">public void</span> <span class="me">sprechstundeBeenden</span>(<span class="ty">String</span> pName){',
+  ex:'Methodenkopf: Die Methode gibt nichts zurück und bekommt einen Namen als Parameter übergeben.'},
+ {code:'    <span class="kw">while</span>(warteschlange.<span class="me">isEmpty</span>()==<span class="kw">false</span>){',
+  ex:'Schleife: Die folgenden Anweisungen werden so lange wiederholt, wie noch jemand in der Warteschlange steht.'},
+ {code:'        <span class="kw">if</span>(warteschlange.<span class="me">front</span>().<span class="me">gibName</span>().<span class="me">equals</span>(pName)==<span class="kw">true</span>){',
+  ex:'Bedingung: Es wird geprüft, ob die vorderste Person in der Schlange den gesuchten Namen hat.'},
+ {code:'            warteschlange.<span class="me">dequeue</span>();',
+  ex:'Die gesuchte Person ist vorne – sie wird aus der Schlange entfernt.'},
+ {code:'            System.out.<span class="me">println</span>(pName + <span class="st">" ist dabei"</span>);',
+  ex:'Ausgabe auf der Konsole: Es wird gemeldet, dass die gesuchte Person dabei ist.'},
+ {code:'        }<span class="kw">else</span>{\n            warteschlange.<span class="me">dequeue</span>();\n        }',
+  ex:'Sonst-Fall: Die vorderste Person ist nicht die gesuchte – sie wird ohne Ausgabe aus der Schlange entfernt.'},
+ {code:'    }\n}',
+  ex:'Ende der Schleife und Ende der Methode: Jetzt ist die Warteschlange leer.'}
+];
+const $=s=>document.querySelector(s);
+const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+let sel=null;
+function mkCard(i){const b=document.createElement('button');b.type='button';b.className='card';b.textContent=ROWS[i].ex;b.dataset.i=i;b.draggable=true;
+  b.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',i);sel=b});return b}
+function build(){
+  $('#rows').innerHTML='';$('#pool').innerHTML='';$('#msg').textContent='';sel=null;
+  ROWS.forEach((r,i)=>{const row=document.createElement('div');row.className='row';
+    row.innerHTML=`<div class="code"><span class="n">${i+1}</span>${r.code}</div><div class="slot empty" data-slot="${i}" tabindex="0" role="button" aria-label="Feld für Abschnitt ${i+1}"></div>`;
+    $('#rows').appendChild(row)});
+  shuffle(ROWS.map((_,i)=>i)).forEach(i=>$('#pool').appendChild(mkCard(i)));
+}
+function clearMarks(){document.querySelectorAll('.slot').forEach(s=>s.classList.remove('ok','bad'));$('#msg').textContent=''}
+function place(card,slot){clearMarks();
+  const old=slot.querySelector('.card');if(old)$('#pool').appendChild(old);
+  slot.appendChild(card);slot.classList.remove('empty');
+  document.querySelectorAll('.slot').forEach(s=>s.classList.toggle('empty',!s.querySelector('.card')));
+  card.classList.remove('sel');sel=null}
+document.addEventListener('click',e=>{
+  const card=e.target.closest('.card');const slot=e.target.closest('.slot');
+  if(card&&card.parentElement.id==='pool'){if(sel)sel.classList.remove('sel');sel=sel===card?null:card;if(sel)sel.classList.add('sel');return}
+  if(card&&slot){clearMarks();$('#pool').appendChild(card);slot.classList.add('empty');return}
+  if(slot&&sel){place(sel,slot)}
+});
+document.addEventListener('keydown',e=>{const slot=e.target.closest&&e.target.closest('.slot');if(slot&&sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();place(sel,slot)}});
+document.addEventListener('dragover',e=>{const s=e.target.closest('.slot');if(s){e.preventDefault();s.classList.add('hot')}});
+document.addEventListener('dragleave',e=>{const s=e.target.closest('.slot');if(s)s.classList.remove('hot')});
+document.addEventListener('drop',e=>{const s=e.target.closest('.slot');if(!s||!sel)return;e.preventDefault();s.classList.remove('hot');place(sel,s)});
+$('#check').onclick=()=>{let ok=0,filled=0;
+  document.querySelectorAll('.slot').forEach(s=>{const c=s.querySelector('.card');s.classList.remove('ok','bad');if(!c)return;filled++;
+    if(c.dataset.i===s.dataset.slot){ok++;s.classList.add('ok')}else s.classList.add('bad')});
+  $('#msg').textContent=filled<ROWS.length?`${ok} von ${ROWS.length} richtig – es fehlen noch ${ROWS.length-filled} Zuordnungen.`:
+    ok===ROWS.length?'Alles richtig! 🎉':`${ok} von ${ROWS.length} richtig. Rot markierte Felder noch einmal überdenken.`};
+$('#reset').onclick=build;
+$('#mc').addEventListener('submit',e=>{e.preventDefault();const v=new FormData(e.target).get('mc');
+  document.querySelectorAll('.mc label').forEach(l=>l.classList.remove('ok','bad'));
+  if(!v){$('#fb').textContent='Bitte wähle eine Antwort aus.';return}
+  const l=e.target.querySelector(`input[value="${v}"]`).closest('label');
+  if(v==='b'){l.classList.add('ok');$('#fb').textContent='Richtig! Die Schleife läuft, bis die Schlange leer ist – es wird also jede Person entfernt. Nur bei der gesuchten Person gibt es zusätzlich eine Ausgabe.'}
+  else{l.classList.add('bad');$('#fb').textContent=v==='a'?'Nicht ganz: Schau dir die Bedingung der while-Schleife an. Wann hört sie auf?':'Nicht ganz: Wird irgendwo jemand „bedient“? Und bleibt nach der Schleife noch jemand in der Schlange?'}});
+build();
+}
+</script>
+</body>
+</html>
